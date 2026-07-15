@@ -29,6 +29,38 @@ VisionClass AI is an advanced, privacy-friendly classroom intelligence platform.
 
 ## 🛠️ Architecture Stack
 
+### System Architecture
+```mermaid
+graph TD
+    %% Define styles
+    classDef client fill:#0ea5e9,stroke:#0284c7,stroke-width:2px,color:#fff;
+    classDef backend fill:#10b981,stroke:#059669,stroke-width:2px,color:#fff;
+    classDef ai fill:#8b5cf6,stroke:#7c3aed,stroke-width:2px,color:#fff;
+    classDef db fill:#f59e0b,stroke:#d97706,stroke-width:2px,color:#fff;
+
+    %% Nodes
+    Cam[("Camera / Video Feed")] -->|Frames| OpenCV["OpenCV Manager"]
+    OpenCV:::backend -->|Raw Frames| YOLO["YOLOv11 Detector"]
+    YOLO:::backend -->|Bounding Boxes| Tracker["ByteTrack ID Tracking"]
+    Tracker:::backend -->|Tracked IDs| Metrics["Metrics & Engagement Engine"]
+    
+    Metrics:::backend <-->|Read/Write| DB[("SQLite Database")]
+    DB:::db
+    
+    Metrics -->|Telemetry JSON| WS["FastAPI WebSocket Server"]
+    Tracker -->|Annotated Frames| WS
+    
+    WS:::backend <-->|WebSocket Stream| NextJS["Next.js Frontend"]
+    NextJS:::client
+    
+    NextJS -->|REST API calls| Agents["Mastra AI Agents"]
+    Agents:::ai -->|Fetch Data| DB
+    Agents <-->|LLM Prompts| Gemini["Google Gemini 2.5 Flash"]
+    Gemini:::ai
+    
+    Agents -->|Generated Reports| NextJS
+```
+
 ### Backend (Python)
 - **Framework**: FastAPI (uvicorn)
 - **Computer Vision**: OpenCV, Ultralytics YOLOv11, Supervision (ByteTrack)
